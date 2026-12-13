@@ -31,7 +31,8 @@
 - [x] Create parameterised `jenkins/Jenkinsfile` and `scripts/remote-deploy.sh`
 - [x] Implement `JenkinsService` (`buildWithParameters`, Basic Auth, CSRF crumb handling) and authenticated callbacks
 - [x] Run mocked `JenkinsService` & callback endpoint unit tests
-- [ ] Live-test against a running Jenkins LTS instance (`bridgeops-deploy` job) — **not live-tested (no running Jenkins controller)**
+- [x] Run local Jenkins LTS container (`127.0.0.1:8080`) with Docker CLI, Python 3, AWS CLI, `bridgeops-deploy` job, `bridgeops-callback-token`, and verified FastAPI `JenkinsService.check_health()` connected
+- [ ] Live-test end-to-end Jenkins pipeline build & callback against pushed GitHub repo and cloud/VM targets — **awaits `git push` + AWS/VM target setup**
 
 ## Task 6 — AWS EC2 Public Target
 - [x] Implement `EC2Target` adapter (`describe_instances`, `describe_security_groups`, pre-deploy check)
