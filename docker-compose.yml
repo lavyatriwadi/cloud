@@ -1,0 +1,23 @@
+# Optional local Jenkins LTS helper for BridgeOps development.
+# Note: Native Jenkins in Ubuntu/WSL2 is often simpler when running Docker builds
+# and reaching a local VirtualBox host-only network. Only use this compose file
+# if you want a containerised Jenkins controller bound strictly to localhost.
+
+services:
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: bridgeops-jenkins
+    restart: unless-stopped
+    ports:
+      # Bound to 127.0.0.1 only — never expose Jenkins publicly.
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:50000:50000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=true
+
+volumes:
+  jenkins_home:
