@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       python3-pip \
       zip \
       unzip \
+      docker-cli \
       docker.io \
     && (apt-get install -y --no-install-recommends awscli || pip3 install --no-cache-dir --break-system-packages awscli || true) \
     && rm -rf /var/lib/apt/lists/*
