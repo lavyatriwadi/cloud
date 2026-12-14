@@ -12,6 +12,7 @@ import hudson.security.HudsonPrivateSecurityRealm
 import hudson.slaves.EnvironmentVariablesNodeProperty
 import hudson.util.Secret
 import jenkins.security.ApiTokenProperty
+import com.cloudbees.jenkins.plugins.sshcredentials.impl.BasicSSHUserPrivateKey
 import com.cloudbees.plugins.credentials.CredentialsScope
 import com.cloudbees.plugins.credentials.SystemCredentialsProvider
 import com.cloudbees.plugins.credentials.domains.Domain
@@ -89,10 +90,47 @@ if (callbackToken && callbackToken != 'replace_with_long_random_secret') {
     println('[BridgeOps] Configured Jenkins credential bridgeops-callback-token.')
 }
 
+// 3b. Register SSH private key credentials from read-only mounted host ~/.ssh if present
+def syncSshKey = { String credId, String username, String keyFilePath, String desc ->
+    def keyFile = new File(keyFilePath)
+    if (keyFile.exists() && keyFile.isFile()) {
+        def store = SystemCredentialsProvider.getInstance().getStore()
+        def domain = Domain.global()
+        def existing = store.getCredentials(domain).find { it.id == credId }
+        def newCred = new BasicSSHUserPrivateKey(
+            CredentialsScope.GLOBAL,
+            credId,
+            username,
+            new BasicSSHUserPrivateKey.DirectEntryPrivateKeySource(keyFile.text),
+            '',
+            desc
+        )
+        if (existing != null) {
+            store.updateCredentials(domain, existing, newCred)
+        } else {
+            store.addCredentials(domain, newCred)
+        }
+        println("[BridgeOps] Configured SSH credential ${credId} for user ${username}.")
+    }
+}
+syncSshKey(
+    System.getenv('AWS_EC2_SSH_CREDENTIAL_ID') ?: 'aws-ec2-ssh-key',
+    System.getenv('AWS_EC2_SSH_USER') ?: 'ubuntu',
+    '/bridgeops-ssh/bridgeops_ec2.pem',
+    'BridgeOps AWS EC2 SSH key'
+)
+syncSshKey(
+    System.getenv('PRIVATE_VM_SSH_CREDENTIAL_ID') ?: 'private-vm-ssh-key',
+    System.getenv('PRIVATE_VM_SSH_USER') ?: 'bridgeops',
+    '/bridgeops-ssh/bridgeops_vm',
+    'BridgeOps VirtualBox Ubuntu VM SSH key'
+)
+
 // 4. Global non-secret environment variables
 def envKeys = [
     'BACKEND_CALLBACK_URL',
     'ALLOWED_REPO_PREFIXES',
+    'AWS_PROFILE',
     'AWS_REGION',
     'AWS_EC2_HOST',
     'AWS_EC2_SSH_USER',

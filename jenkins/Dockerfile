@@ -13,8 +13,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       unzip \
       docker-cli \
       docker.io \
-    && (apt-get install -y --no-install-recommends awscli || pip3 install --no-cache-dir --break-system-packages awscli || true) \
-    && rm -rf /var/lib/apt/lists/*
+    && curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/awscliv2.zip" \
+    && unzip -q /tmp/awscliv2.zip -d /tmp \
+    && /tmp/aws/install --update \
+    && rm -rf /tmp/aws /tmp/awscliv2.zip /var/lib/apt/lists/*
 
 COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
 RUN jenkins-plugin-cli --plugin-file /usr/share/jenkins/ref/plugins.txt

@@ -53,7 +53,8 @@ class Settings(BaseSettings):
     backend_callback_url: str = "http://host.docker.internal:8000"
 
     # AWS
-    aws_region: str = "ap-south-1"
+    aws_profile: str = ""
+    aws_region: str = "ap-southeast-2"
     aws_access_key_id: str = ""
     aws_secret_access_key: str = ""
     aws_ec2_instance_id: str = ""
@@ -130,6 +131,7 @@ class Settings(BaseSettings):
                 "job": self.jenkins_job if _is_populated(self.jenkins_job) else None,
             },
             "aws": {
+                "profile": self.aws_profile or None,
                 "region": self.aws_region,
                 "ec2_configured": self.is_aws_ec2_configured(),
                 "ec2_instance_id": self.aws_ec2_instance_id or None,

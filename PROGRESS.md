@@ -1,7 +1,7 @@
 # BridgeOps Implementation Progress
 
 > Honest verification tracking for Tasks 1–12 in `task.md`.
-> Items are checked `[x]` ONLY after the code exists and has been verified by an executed test or command. Live cloud/VM/Jenkins integrations remain unchecked (`[ ]`) because operator credentials, a running Jenkins controller, AWS resources, and an accessible VirtualBox Ubuntu VM were not available in this environment.
+> Items are checked `[x]` ONLY after the code exists and has been verified by an executed test or command. End-to-end Jenkins pipeline runs remain unchecked (`[ ]`) until the user pushes to GitHub (`git push -u origin main`) and triggers a live deployment from the dashboard.
 
 ## Task 1 — Repository & Development Environment
 - [x] Inspect existing workspace (`task.md` only) and host tools (`python 3.15.1`, `node v24.22.1`, `npm 11.19.1`, `docker 29.9.3`, `VBoxManage 7.2.20`, `ssh`, `git`)
@@ -37,22 +37,25 @@
 ## Task 6 — AWS EC2 Public Target
 - [x] Implement `EC2Target` adapter (`describe_instances`, `describe_security_groups`, pre-deploy check)
 - [x] Run mocked `EC2Target` unit tests (`FakeEC2Client`)
-- [ ] Live-test Docker deployment to configured AWS EC2 instance — **not live-tested (no AWS credentials/EC2 instance configured)**
+- [x] Provision EC2 `i-0d80fbd09e917f5a5` (`ap-southeast-2`, `13.210.12.65`) + Security Group `sg-0c3860b43c2a5fab5` and verify SSH, Docker `29.1.3`, and FastAPI `aws_ec2` target `connected`
+- [ ] Live-test Jenkins Docker deployment to `i-0d80fbd09e917f5a5` — **awaits `git push` + dashboard deploy trigger**
 
 ## Task 7 — VirtualBox Private Ubuntu VM Target
 - [x] Implement `VirtualBoxTarget` adapter (allowlisted `VBoxManage` args, `shell=False`, SSH TCP probe)
 - [x] Run mocked `VirtualBoxTarget` unit tests (`fake_runner` & mocked `tcp_probe`)
-- [ ] Live-test Docker deployment to configured VirtualBox Ubuntu VM — **not live-tested (`VBoxManage list vms` returned 2 `<inaccessible>` VMs; no running Ubuntu VM)**
+- [x] Provision `BridgeOps-Ubuntu` (`192.168.56.101`) with SSH, Docker `29.1.3`, and UFW active, and verify FastAPI `virtualbox` target `connected`
+- [ ] Live-test Jenkins Docker deployment to `BridgeOps-Ubuntu` — **awaits `git push` + dashboard deploy trigger**
 
 ## Task 8 — Hybrid Deployment
 - [x] Implement `hybrid`/`both` routing in `Jenkinsfile` and `DeploymentService` (`partially_failed` / `failed` invariants)
 - [x] Run unit tests for hybrid status aggregation
-- [ ] Live-test single-build hybrid deployment to both EC2 and VirtualBox — **not live-tested**
+- [ ] Live-test single-build hybrid deployment to both EC2 and VirtualBox — **awaits `git push` + dashboard deploy trigger**
 
 ## Task 9 — AWS Lambda Serverless Target
 - [x] Create `sample-lambda/lambda_function.py`, unit tests (3/3 passing), and `LambdaTarget` adapter
 - [x] Run `sample-lambda` and mocked `LambdaTarget` unit tests
-- [ ] Live-test Lambda ZIP code update & AWS CLI/Console invocation — **not live-tested (no AWS credentials/Lambda function configured)**
+- [x] Create Lambda `bridgeops-demo-function` (`ap-southeast-2`), verify live `aws lambda invoke` HTTP 200 response, and verify FastAPI `aws_lambda` target `connected`
+- [ ] Live-test Jenkins Lambda ZIP `update-function-code` run — **awaits `git push` + dashboard deploy trigger**
 
 ## Task 10 — Editable Firewall / Security Rules
 - [x] Implement CIDR & safe SSH (`0.0.0.0/0` and `::/0` on TCP 22 blocked) policy, audit log, AWS SG & Ubuntu UFW adapters
@@ -69,4 +72,4 @@
 - [x] Frontend lint + production build pass (`npm run lint`, `npm run build`)
 - [x] Sample app Docker build + local `/health` smoke test pass (`bridgeops-sample-app:local-smoke`)
 - [x] Backend live smoke test (`/api/health`, `/api/config`, `/api/targets`, `/docs` -> HTTP 200) passes
-- [ ] Live cloud/VM/Jenkins end-to-end demo completed — **requires operator credentials, Jenkins controller, AWS resources, and Ubuntu VirtualBox VM**
+- [ ] Live cloud/VM/Jenkins end-to-end demo completed — **all targets connected locally; awaiting `git push` and live Jenkins build trigger**

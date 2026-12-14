@@ -80,6 +80,13 @@ class EC2Target(BaseTargetAdapter):
         if self._settings.aws_access_key_id and self._settings.aws_secret_access_key:
             kwargs["aws_access_key_id"] = self._settings.aws_access_key_id
             kwargs["aws_secret_access_key"] = self._settings.aws_secret_access_key
+            return boto3.client("ec2", **kwargs)
+        if self._settings.aws_profile.strip():
+            session = boto3.Session(
+                profile_name=self._settings.aws_profile.strip(),
+                region_name=self._settings.aws_region,
+            )
+            return session.client("ec2", config=boto_cfg)
         return boto3.client("ec2", **kwargs)
 
     def check_health(self) -> TargetHealth:
