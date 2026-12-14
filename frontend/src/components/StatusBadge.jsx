@@ -12,6 +12,7 @@ const VARIANT_MAP = {
   unavailable: 'badge-danger',
   cancelled: 'badge-muted',
   unconfigured: 'badge-muted',
+  not_configured: 'badge-muted',
   not_applied: 'badge-muted',
   revoked: 'badge-muted',
 };

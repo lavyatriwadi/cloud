@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter, Depends
 
 from ..adapters.registry import TargetRegistry
@@ -27,3 +29,8 @@ def list_targets(registry: TargetRegistry = Depends(get_target_registry)) -> lis
             )
         )
     return results
+
+
+@router.get("/catalog")
+def get_adapter_catalog(registry: TargetRegistry = Depends(get_target_registry)) -> dict[str, Any]:
+    return registry.catalog_summary()

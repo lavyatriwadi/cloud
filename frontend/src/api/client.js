@@ -68,6 +68,7 @@ export const apiClient = {
   getHealth: () => request('/api/health'),
   getConfig: () => request('/api/config'),
   getTargets: () => request('/api/targets'),
+  getCatalog: () => request('/api/catalog'),
 
   listDeployments: (limit = 50, offset = 0) =>
     request(`/api/deployments?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`),

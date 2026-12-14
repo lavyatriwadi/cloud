@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from app.adapters.planned import UnconfiguredAdapter
 from app.config import Settings, get_settings
 from app.database import create_db_engine
 from app.main import create_app
@@ -65,3 +66,42 @@ def test_unconfigured_settings_produce_safe_unconfigured_flags(tmp_path):
             assert cfg["virtualbox"]["configured"] is False
     finally:
         engine.dispose()
+
+
+def test_catalog_endpoint_lists_live_and_unconfigured_adapters(api_client: TestClient):
+    resp = api_client.get("/api/catalog")
+    assert resp.status_code == 200
+    body = resp.json()
+
+    provider_ids = [item["id"] for item in body["providers"]]
+    assert provider_ids == ["aws", "azure", "gcp", "oracle"]
+    aws_entry = body["providers"][0]
+    assert aws_entry["implemented"] is True
+    assert aws_entry["status"] == "connected"
+    assert [svc["target_id"] for svc in aws_entry["services"]] == ["aws_ec2", "aws_lambda"]
+
+    for planned in body["providers"][1:]:
+        assert planned["implemented"] is False
+        assert planned["configured"] is False
+        assert planned["reachable"] is False
+        assert planned["status"] == "not_configured"
+
+    hypervisor_ids = [item["id"] for item in body["hypervisors"]]
+    assert hypervisor_ids == ["virtualbox", "vmware", "kvm", "hyperv"]
+    assert body["hypervisors"][0]["implemented"] is True
+    assert body["hypervisors"][0]["status"] == "connected"
+    for planned_hv in body["hypervisors"][1:]:
+        assert planned_hv["implemented"] is False
+        assert planned_hv["configured"] is False
+        assert planned_hv["status"] == "not_configured"
+
+
+def test_unconfigured_adapter_refuses_pre_deploy():
+    adapter = UnconfiguredAdapter("azure", "Microsoft Azure", "public", "cloud provider")
+    health = adapter.check_health()
+    assert health.configured is False
+    assert health.reachable is False
+    assert health.status == "not_configured"
+    ok, msg = adapter.validate_pre_deploy()
+    assert ok is False
+    assert "not configured" in msg.lower()
